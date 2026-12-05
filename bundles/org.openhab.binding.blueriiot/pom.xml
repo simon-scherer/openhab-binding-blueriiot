@@ -7,10 +7,12 @@
   <parent>
     <groupId>org.openhab.addons.bundles</groupId>
     <artifactId>org.openhab.addons.reactor.bundles</artifactId>
-    <version>5.2.4</version>
+    <version>5.2.5</version>
   </parent>
 
   <artifactId>org.openhab.binding.blueriiot</artifactId>
+  <!-- Version of the binding itself, independent of the openHAB version (parent) -->
+  <version>0.1.0</version>
 
   <name>openHAB Add-ons :: Bundles :: Blue Riiot Binding</name>
 
