@@ -74,10 +74,11 @@ public class BlueRiiotDiscoveryService extends AbstractThingHandlerDiscoveryServ
             ThingUID uid = new ThingUID(THING_TYPE_BLUECONNECT, bridgeUID,
                     device.serial.replaceAll("[^A-Za-z0-9_-]", "_"));
             String product = device.productName;
-            thingDiscovered(DiscoveryResultBuilder.create(uid).withBridge(bridgeUID)
-                    .withProperty(CONFIG_SERIAL, device.serial).withProperty(Thing.PROPERTY_SERIAL_NUMBER, device.serial)
-                    .withRepresentationProperty(Thing.PROPERTY_SERIAL_NUMBER)
-                    .withLabel((product != null ? product : "Blue Connect") + " " + device.poolName).build());
+            thingDiscovered(
+                    DiscoveryResultBuilder.create(uid).withBridge(bridgeUID).withProperty(CONFIG_SERIAL, device.serial)
+                            .withProperty(Thing.PROPERTY_SERIAL_NUMBER, device.serial)
+                            .withRepresentationProperty(Thing.PROPERTY_SERIAL_NUMBER)
+                            .withLabel((product != null ? product : "Blue Connect") + " " + device.poolName).build());
         }
     }
 }
