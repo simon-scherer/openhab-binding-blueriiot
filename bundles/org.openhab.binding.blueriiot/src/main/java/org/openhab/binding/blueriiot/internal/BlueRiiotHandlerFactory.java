@@ -41,6 +41,11 @@ public class BlueRiiotHandlerFactory extends BaseThingHandlerFactory {
 
     private final HttpClient httpClient;
 
+    /**
+     * Creates the factory.
+     *
+     * @param httpClientFactory provides the shared HTTP client of openHAB
+     */
     @Activate
     public BlueRiiotHandlerFactory(@Reference HttpClientFactory httpClientFactory) {
         this.httpClient = httpClientFactory.getCommonHttpClient();

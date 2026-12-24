@@ -16,7 +16,7 @@
 
   <properties>
     <!-- Version of the binding itself, independent of the openHAB version (parent version above) -->
-    <binding.version>0.1.0</binding.version>
+    <binding.version>0.1.1</binding.version>
   </properties>
 
   <build>

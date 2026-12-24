@@ -94,6 +94,14 @@ public class BlueRiiotApi {
     private record Response(int status, String body) {
     }
 
+    /**
+     * Creates a client for one Blue Riiot account.
+     *
+     * @param httpClient the shared HTTP client of openHAB
+     * @param email e-mail address of the account
+     * @param password password of the account
+     * @param language language for texts returned by the cloud
+     */
     public BlueRiiotApi(HttpClient httpClient, String email, String password, String language) {
         this(httpClient, BASE_URL, email, password, language);
     }
@@ -166,6 +174,9 @@ public class BlueRiiotApi {
         return parse(response.body(), ReleaseResponse.class).message;
     }
 
+    /**
+     * Forgets the temporary credentials, so the next request logs in again.
+     */
     public synchronized void invalidate() {
         accessKey = null;
         secretKey = null;

@@ -12,10 +12,14 @@
  */
 package org.openhab.binding.blueriiot.internal.handler;
 
+import static org.openhab.binding.blueriiot.internal.BlueRiiotBindingConstants.*;
+
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -58,7 +62,14 @@ public class BlueRiiotAccountHandler extends BaseBridgeHandler {
     private @Nullable AccountData lastData;
     private @Nullable BlueRiiotDiscoveryService discoveryService;
     private @Nullable ScheduledFuture<?> pollJob;
+    private final List<ScheduledFuture<?>> followUpPolls = new CopyOnWriteArrayList<>();
 
+    /**
+     * Creates the handler of an account bridge.
+     *
+     * @param bridge the bridge to handle
+     * @param httpClient the shared HTTP client of openHAB
+     */
     public BlueRiiotAccountHandler(Bridge bridge, HttpClient httpClient) {
         super(bridge);
         this.httpClient = httpClient;
@@ -85,6 +96,8 @@ public class BlueRiiotAccountHandler extends BaseBridgeHandler {
             job.cancel(true);
             pollJob = null;
         }
+        followUpPolls.forEach(f -> f.cancel(true));
+        followUpPolls.clear();
         api = null;
         lastData = null;
         super.dispose();
@@ -108,10 +121,20 @@ public class BlueRiiotAccountHandler extends BaseBridgeHandler {
         }
     }
 
+    /**
+     * Returns the result of the last successful poll.
+     *
+     * @return the account data, or null before the first successful poll
+     */
     public @Nullable AccountData getLastData() {
         return lastData;
     }
 
+    /**
+     * Registers the discovery service that is informed after each poll.
+     *
+     * @param service the discovery service, or null to remove it
+     */
     public void setDiscoveryService(@Nullable BlueRiiotDiscoveryService service) {
         this.discoveryService = service;
     }
@@ -132,8 +155,9 @@ public class BlueRiiotAccountHandler extends BaseBridgeHandler {
         }
         String message = localApi.releaseLastUnprocessedEvent(serial);
         logger.debug("Blue Connect {}: newest measurement requested from the Blue Extender ({})", serial, message);
+        followUpPolls.removeIf(ScheduledFuture::isDone);
         for (int minutes : FOLLOW_UP_POLL_MINUTES) {
-            scheduler.schedule(this::poll, minutes, TimeUnit.MINUTES);
+            followUpPolls.add(scheduler.schedule(this::poll, minutes, TimeUnit.MINUTES));
         }
     }
 
@@ -158,7 +182,7 @@ public class BlueRiiotAccountHandler extends BaseBridgeHandler {
             }
         } catch (BlueRiiotException e) {
             if (e.isAuthError()) {
-                logger.warn("Blue Riiot login failed: {}", e.getMessage());
+                logger.debug("Blue Riiot login failed: {}", e.getMessage());
                 updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
                         "@text/offline.conf-error.login-failed");
                 // stop polling, repeated failed logins could lock the account
@@ -167,7 +191,7 @@ public class BlueRiiotAccountHandler extends BaseBridgeHandler {
                     job.cancel(false);
                 }
             } else {
-                logger.debug("Blue Riiot poll failed: {}", e.getMessage(), e);
+                logger.debug("Blue Riiot poll failed: {}", e.getMessage());
                 updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR, e.getMessage());
             }
         }
@@ -181,8 +205,8 @@ public class BlueRiiotAccountHandler extends BaseBridgeHandler {
         StringJoiner pools = new StringJoiner(", ");
         data.pools().forEach(p -> pools.add(p.name() + " [" + p.id() + "]"));
         Map<String, String> properties = editProperties();
-        properties.put("pools", pools.toString());
-        properties.put("devices", devices.toString());
+        properties.put(PROPERTY_POOLS, pools.toString());
+        properties.put(PROPERTY_DEVICES, devices.toString());
         updateProperties(properties);
     }
 }

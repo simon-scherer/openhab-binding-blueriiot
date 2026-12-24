@@ -22,6 +22,7 @@ import org.openhab.binding.blueriiot.internal.model.AccountData;
 import org.openhab.binding.blueriiot.internal.model.DeviceData;
 import org.openhab.core.config.discovery.AbstractThingHandlerDiscoveryService;
 import org.openhab.core.config.discovery.DiscoveryResultBuilder;
+import org.openhab.core.thing.Thing;
 import org.openhab.core.thing.ThingUID;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.ServiceScope;
@@ -37,6 +38,9 @@ public class BlueRiiotDiscoveryService extends AbstractThingHandlerDiscoveryServ
 
     private static final int TIMEOUT_SECONDS = 10;
 
+    /**
+     * Creates the discovery service; the framework sets the account handler afterwards.
+     */
     public BlueRiiotDiscoveryService() {
         super(BlueRiiotAccountHandler.class, Set.of(THING_TYPE_BLUECONNECT), TIMEOUT_SECONDS, true);
     }
@@ -71,7 +75,8 @@ public class BlueRiiotDiscoveryService extends AbstractThingHandlerDiscoveryServ
                     device.serial.replaceAll("[^A-Za-z0-9_-]", "_"));
             String product = device.productName;
             thingDiscovered(DiscoveryResultBuilder.create(uid).withBridge(bridgeUID)
-                    .withProperty(PROPERTY_SERIAL, device.serial).withRepresentationProperty(PROPERTY_SERIAL)
+                    .withProperty(CONFIG_SERIAL, device.serial).withProperty(Thing.PROPERTY_SERIAL_NUMBER, device.serial)
+                    .withRepresentationProperty(Thing.PROPERTY_SERIAL_NUMBER)
                     .withLabel((product != null ? product : "Blue Connect") + " " + device.poolName).build());
         }
     }

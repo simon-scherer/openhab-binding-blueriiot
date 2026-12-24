@@ -27,16 +27,34 @@ public class BlueRiiotException extends Exception {
     private static final long serialVersionUID = 1L;
     private final boolean authError;
 
+    /**
+     * Creates an exception without cause.
+     *
+     * @param message description of the problem
+     * @param authError true if the cloud rejected the credentials
+     */
     public BlueRiiotException(String message, boolean authError) {
         super(message);
         this.authError = authError;
     }
 
+    /**
+     * Creates an exception with cause.
+     *
+     * @param message description of the problem
+     * @param authError true if the cloud rejected the credentials
+     * @param cause the underlying exception
+     */
     public BlueRiiotException(String message, boolean authError, @Nullable Throwable cause) {
         super(message, cause);
         this.authError = authError;
     }
 
+    /**
+     * Tells whether the cloud rejected the credentials.
+     *
+     * @return true for rejected credentials, false for communication problems
+     */
     public boolean isAuthError() {
         return authError;
     }

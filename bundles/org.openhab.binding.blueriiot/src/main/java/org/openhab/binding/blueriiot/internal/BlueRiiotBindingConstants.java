@@ -33,7 +33,17 @@ public final class BlueRiiotBindingConstants {
     public static final ThingTypeUID THING_TYPE_BLUECONNECT = new ThingTypeUID(BINDING_ID, "blueconnect");
     public static final Set<ThingTypeUID> SUPPORTED_THING_TYPES = Set.of(THING_TYPE_ACCOUNT, THING_TYPE_BLUECONNECT);
 
-    public static final String PROPERTY_SERIAL = "serial";
+    /** Configuration parameter of the Blue Connect thing that holds the serial number. */
+    public static final String CONFIG_SERIAL = "serial";
+
+    public static final String PROPERTY_POOL_ID = "poolId";
+    public static final String PROPERTY_POOL_NAME = "poolName";
+    public static final String PROPERTY_PRODUCT_TYPE = "productType";
+    public static final String PROPERTY_POOLS = "pools";
+    public static final String PROPERTY_DEVICES = "devices";
+
+    /** Properties of version 0.1.0 that were replaced by the standard thing properties. */
+    public static final List<String> LEGACY_PROPERTIES = List.of("serial", "productName", "hwGeneration");
 
     public static final String CHANNEL_LAST_MEASUREMENT = "last-measurement";
     public static final String CHANNEL_BATTERY_LOW = "battery-low";

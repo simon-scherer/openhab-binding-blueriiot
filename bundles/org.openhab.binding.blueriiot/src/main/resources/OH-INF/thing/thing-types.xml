@@ -98,7 +98,7 @@
 		<properties>
 			<property name="vendor">Blue Riiot</property>
 		</properties>
-		<representation-property>serial</representation-property>
+		<representation-property>serialNumber</representation-property>
 
 		<config-description>
 			<parameter name="serial" type="text" required="true">
@@ -140,7 +140,7 @@
 	</channel-type>
 
 	<channel-type id="orp">
-		<item-type>Number:ElectricPotential</item-type>
+		<item-type unitHint="mV">Number:ElectricPotential</item-type>
 		<label>ORP / Redox</label>
 		<description>Oxidation-reduction potential (disinfection indicator).</description>
 		<category>Energy</category>

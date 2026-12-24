@@ -15,6 +15,8 @@ package org.openhab.binding.blueriiot.internal.handler;
 import static org.openhab.binding.blueriiot.internal.BlueRiiotBindingConstants.*;
 
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -64,6 +66,11 @@ public class BlueConnectHandler extends BaseThingHandler {
     private @Nullable DeviceData current;
     private @Nullable ScheduledFuture<?> fetchJob;
 
+    /**
+     * Creates the handler of a Blue Connect thing.
+     *
+     * @param thing the thing to handle
+     */
     public BlueConnectHandler(Thing thing) {
         super(thing);
     }
@@ -77,6 +84,7 @@ public class BlueConnectHandler extends BaseThingHandler {
             return;
         }
         serial = config.serial.trim();
+        removeLegacyProperties();
         scheduleFetch(config.fetchInterval);
         Bridge bridge = getBridge();
         if (bridge == null) {
@@ -142,8 +150,41 @@ public class BlueConnectHandler extends BaseThingHandler {
         }
         current = device;
         updateStatus(ThingStatus.ONLINE);
-        updateProperties(device.properties());
+        updateProperties(properties(device));
         publish(device);
+    }
+
+    private static Map<String, String> properties(DeviceData device) {
+        Map<String, String> properties = new HashMap<>();
+        properties.put(Thing.PROPERTY_SERIAL_NUMBER, device.serial);
+        properties.put(PROPERTY_POOL_ID, device.poolId);
+        properties.put(PROPERTY_POOL_NAME, device.poolName);
+        String productName = device.productName;
+        if (productName != null) {
+            properties.put(Thing.PROPERTY_MODEL_ID, productName);
+        }
+        String productType = device.productType;
+        if (productType != null) {
+            properties.put(PROPERTY_PRODUCT_TYPE, productType);
+        }
+        Integer generation = device.hwGeneration;
+        if (generation != null) {
+            properties.put(Thing.PROPERTY_HARDWARE_VERSION, generation.toString());
+        }
+        String firmware = device.firmware;
+        if (firmware != null) {
+            properties.put(Thing.PROPERTY_FIRMWARE_VERSION, firmware);
+        }
+        return properties;
+    }
+
+    private void removeLegacyProperties() {
+        Map<String, String> current = getThing().getProperties();
+        for (String name : LEGACY_PROPERTIES) {
+            if (current.containsKey(name)) {
+                updateProperty(name, null);
+            }
+        }
     }
 
     private @Nullable BlueRiiotAccountHandler accountHandler() {
@@ -173,7 +214,7 @@ public class BlueConnectHandler extends BaseThingHandler {
                 account.fetchMeasurement(serial);
             }
         } catch (BlueRiiotException e) {
-            logger.warn("Blue Connect {}: fetching the newest measurement failed: {}", serial, e.getMessage());
+            logger.debug("Blue Connect {}: fetching the newest measurement failed: {}", serial, e.getMessage());
         } finally {
             updateState(CHANNEL_FETCH_MEASUREMENT, OnOffType.OFF);
         }

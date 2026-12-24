@@ -40,6 +40,20 @@ It starts again when the configuration is changed.
 | `serial`        | text    | Serial number as used by the cloud. In the app it is shown as "key" (e.g. `0A1B2C3D`), not the printed serial number. | N/A | yes |
 | `fetchInterval` | integer | Every n hours, ask the Blue Extender to hand over its newest measurement (0 = off)              | 0       | no       |
 
+## Thing Properties
+
+| Thing         | Property          | Content                                               |
+|---------------|-------------------|-------------------------------------------------------|
+| `account`     | `pools`           | Pools of the account with their IDs                   |
+| `account`     | `devices`         | Serial numbers of the Blue Connect devices            |
+| `blueconnect` | `serialNumber`    | Serial number (key) of the device                     |
+| `blueconnect` | `modelId`         | Product name, e.g. Blue Connect Go                    |
+| `blueconnect` | `hardwareVersion` | Hardware generation                                   |
+| `blueconnect` | `firmwareVersion` | Firmware version                                      |
+| `blueconnect` | `productType`     | Product type as reported by the cloud                 |
+| `blueconnect` | `poolId`          | ID of the pool the device belongs to                  |
+| `blueconnect` | `poolName`        | Name of that pool                                     |
+
 ## Channels
 
 | Channel                | Type                     | Read/Write | Description                                                                      |
@@ -100,7 +114,7 @@ Switch                   Pool_BatteryLow    "Battery Low"                 <lowba
 Switch                   Pool_Fetch         "Fetch Newest Measurement"                  (gPool)                                { channel="blueriiot:blueconnect:konto:pool:fetch-measurement" }
 ```
 
-Set `unit="mV"` for the ORP item, otherwise openHAB stores the value in V.
+The ORP channel suggests the unit mV for new items. For items defined in files, set `unit="mV"`, otherwise openHAB stores the value in V.
 
 ## Troubleshooting
 

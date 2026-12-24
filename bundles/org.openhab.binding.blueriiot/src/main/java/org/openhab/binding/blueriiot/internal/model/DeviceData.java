@@ -15,9 +15,7 @@ package org.openhab.binding.blueriiot.internal.model;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
@@ -45,6 +43,13 @@ public class DeviceData {
     public @Nullable Instant lastBlueMeasurement;
     public final List<MeasurementValue> measurements = new ArrayList<>();
 
+    /**
+     * Creates the data of one device.
+     *
+     * @param serial serial number (key) of the device as used by the cloud
+     * @param poolId id of the pool the device belongs to
+     * @param poolName name of that pool
+     */
     public DeviceData(String serial, String poolId, String poolName) {
         this.serial = serial;
         this.poolId = poolId;
@@ -73,26 +78,7 @@ public class DeviceData {
         return result;
     }
 
-    public Map<String, String> properties() {
-        Map<String, String> p = new LinkedHashMap<>();
-        p.put("serial", serial);
-        p.put("poolId", poolId);
-        p.put("poolName", poolName);
-        putIfNotNull(p, "productName", productName);
-        putIfNotNull(p, "productType", productType);
-        Integer generation = hwGeneration;
-        putIfNotNull(p, "hwGeneration", generation == null ? null : generation.toString());
-        putIfNotNull(p, "firmwareVersion", firmware);
-        return p;
-    }
-
     private static Instant timestampOrEpoch(@Nullable Instant instant) {
         return instant == null ? Instant.EPOCH : instant;
-    }
-
-    private static void putIfNotNull(Map<String, String> map, String key, @Nullable String value) {
-        if (value != null) {
-            map.put(key, value);
-        }
     }
 }

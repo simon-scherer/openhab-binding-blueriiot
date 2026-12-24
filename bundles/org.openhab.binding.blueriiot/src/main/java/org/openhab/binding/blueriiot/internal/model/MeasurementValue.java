@@ -31,6 +31,11 @@ public record MeasurementValue(String name, double value, @Nullable Instant time
     public static final String STATUS_WARNING = "WARNING";
     public static final String STATUS_CRITICAL = "CRITICAL";
 
+    /**
+     * Tells whether the value was entered from a test strip.
+     *
+     * @return true for a test strip value, false for a value measured by the device
+     */
     public boolean isStrip() {
         return "strip".equals(issuer);
     }

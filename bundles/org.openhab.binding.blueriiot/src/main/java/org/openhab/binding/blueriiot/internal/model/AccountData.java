@@ -31,6 +31,11 @@ public record AccountData(List<Pool> pools, Map<String, DeviceData> devices) {
     public record Pool(String id, String name) {
     }
 
+    /**
+     * Returns all devices of all pools.
+     *
+     * @return the devices
+     */
     public Collection<DeviceData> allDevices() {
         return devices.values();
     }
