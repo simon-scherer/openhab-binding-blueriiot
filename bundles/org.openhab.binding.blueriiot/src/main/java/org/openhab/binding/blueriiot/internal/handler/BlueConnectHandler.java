@@ -79,7 +79,7 @@ public class BlueConnectHandler extends BaseThingHandler {
     public void initialize() {
         BlueConnectConfiguration config = getConfigAs(BlueConnectConfiguration.class);
         if (config.serial.isBlank()) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
                     "@text/offline.conf-error.serial-missing");
             return;
         }
@@ -88,12 +88,12 @@ public class BlueConnectHandler extends BaseThingHandler {
         scheduleFetch(config.fetchInterval);
         Bridge bridge = getBridge();
         if (bridge == null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
                     "@text/offline.conf-error.bridge-missing");
             return;
         }
         if (bridge.getStatus() != ThingStatus.ONLINE) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
             return;
         }
         updateStatus(ThingStatus.UNKNOWN);
@@ -115,7 +115,7 @@ public class BlueConnectHandler extends BaseThingHandler {
         if (bridgeStatusInfo.getStatus() == ThingStatus.ONLINE) {
             initialize();
         } else {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
         }
     }
 
@@ -144,7 +144,7 @@ public class BlueConnectHandler extends BaseThingHandler {
         DeviceData device = data.device(serial);
         if (device == null) {
             current = null;
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
                     "@text/offline.conf-error.device-not-found [\"" + serial + "\"]");
             return;
         }

@@ -79,7 +79,7 @@ public class BlueRiiotAccountHandler extends BaseBridgeHandler {
     public void initialize() {
         BlueRiiotAccountConfiguration config = getConfigAs(BlueRiiotAccountConfiguration.class);
         if (config.email.isBlank() || config.password.isBlank()) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
                     "@text/offline.conf-error.credentials-missing");
             return;
         }
@@ -183,7 +183,7 @@ public class BlueRiiotAccountHandler extends BaseBridgeHandler {
         } catch (BlueRiiotException e) {
             if (e.isAuthError()) {
                 logger.debug("Blue Riiot login failed: {}", e.getMessage());
-                updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
+                updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
                         "@text/offline.conf-error.login-failed");
                 // stop polling, repeated failed logins could lock the account
                 ScheduledFuture<?> job = pollJob;
@@ -192,7 +192,7 @@ public class BlueRiiotAccountHandler extends BaseBridgeHandler {
                 }
             } else {
                 logger.debug("Blue Riiot poll failed: {}", e.getMessage());
-                updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR, e.getMessage());
+                updateStatus(ThingStatusDetail.COMMUNICATION_ERROR, e.getMessage());
             }
         }
     }

@@ -273,8 +273,7 @@ public class BlueRiiotApi {
     }
 
     private Response send(Request request) throws BlueRiiotException {
-        CompletableFuture<ContentResponse> future = new CompletableResponseListener(request, MAX_RESPONSE_BYTES)
-                .send();
+        CompletableFuture<ContentResponse> future = new CompletableResponseListener(request, MAX_RESPONSE_BYTES).send();
         try {
             ContentResponse response = future.get(TIMEOUT_SECONDS + 5, TimeUnit.SECONDS);
             return new Response(response.getStatus(), new String(response.getContent(), StandardCharsets.UTF_8));
