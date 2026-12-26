@@ -79,8 +79,7 @@ public class BlueConnectHandler extends BaseThingHandler {
     public void initialize() {
         BlueConnectConfiguration config = getConfigAs(BlueConnectConfiguration.class);
         if (config.serial.isBlank()) {
-            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
-                    "@text/offline.conf-error.serial-missing");
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "@text/offline.conf-error.serial-missing");
             return;
         }
         serial = config.serial.trim();
@@ -88,8 +87,7 @@ public class BlueConnectHandler extends BaseThingHandler {
         scheduleFetch(config.fetchInterval);
         Bridge bridge = getBridge();
         if (bridge == null) {
-            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
-                    "@text/offline.conf-error.bridge-missing");
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "@text/offline.conf-error.bridge-missing");
             return;
         }
         if (bridge.getStatus() != ThingStatus.ONLINE) {
