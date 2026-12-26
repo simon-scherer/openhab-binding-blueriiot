@@ -25,7 +25,7 @@ permissions:
   contents: write
 
 env:
-  OPENHAB_ADDONS_REF: '5.2.5'
+  OPENHAB_ADDONS_REF: '5.3.0'
   BUNDLE: org.openhab.binding.blueriiot
 
 jobs:
@@ -33,12 +33,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout binding
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: binding
 
       - name: Checkout openhab-addons ${{ env.OPENHAB_ADDONS_REF }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: openhab/openhab-addons
           ref: ${{ env.OPENHAB_ADDONS_REF }}
@@ -46,7 +46,7 @@ jobs:
           fetch-depth: 1
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -113,7 +113,7 @@ jobs:
 
       - name: Upload JAR
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: jar
           path: out/*.jar
@@ -121,7 +121,7 @@ jobs:
 
       - name: Upload reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: reports
           path: |

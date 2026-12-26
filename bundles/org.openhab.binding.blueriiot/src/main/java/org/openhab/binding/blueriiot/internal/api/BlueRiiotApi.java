@@ -24,18 +24,19 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
+import org.eclipse.jetty.client.CompletableResponseListener;
+import org.eclipse.jetty.client.ContentResponse;
 import org.eclipse.jetty.client.HttpClient;
 import org.eclipse.jetty.client.HttpResponseException;
-import org.eclipse.jetty.client.api.ContentResponse;
-import org.eclipse.jetty.client.api.Request;
-import org.eclipse.jetty.client.util.FutureResponseListener;
-import org.eclipse.jetty.client.util.StringContentProvider;
+import org.eclipse.jetty.client.Request;
+import org.eclipse.jetty.client.StringRequestContent;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpMethod;
 import org.openhab.binding.blueriiot.internal.api.dto.BlueDevice;
@@ -192,8 +193,8 @@ public class BlueRiiotApi {
         body.addProperty("password", password);
         Request request = httpClient.newRequest(baseUrl + "user/login").method(HttpMethod.POST)
                 .timeout(TIMEOUT_SECONDS, TimeUnit.SECONDS).agent(USER_AGENT)
-                .header(HttpHeader.ACCEPT, "application/json")
-                .content(new StringContentProvider("application/json", body.toString(), StandardCharsets.UTF_8));
+                .headers(h -> h.put(HttpHeader.ACCEPT, "application/json"))
+                .body(new StringRequestContent("application/json", body.toString(), StandardCharsets.UTF_8));
         Response response = send(request);
         int status = response.status();
         if (status == 400 || status == 401 || status == 403) {
@@ -248,9 +249,11 @@ public class BlueRiiotApi {
         Map<String, String> signed = AwsSigV4Signer.sign(method.asString(), uri, ak, sk, sessionToken, REGION, SERVICE,
                 ZonedDateTime.now(ZoneOffset.UTC));
         Request request = httpClient.newRequest(uri).method(method).timeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-                .agent(USER_AGENT).header(HttpHeader.ACCEPT, "application/json")
-                .header(HttpHeader.ACCEPT_LANGUAGE, language);
-        signed.forEach(request::header);
+                .agent(USER_AGENT).headers(h -> {
+                    h.put(HttpHeader.ACCEPT, "application/json");
+                    h.put(HttpHeader.ACCEPT_LANGUAGE, language);
+                    signed.forEach(h::put);
+                });
         Response response = send(request);
         int status = response.status();
         if (status == 401 || status == 403) {
@@ -270,10 +273,10 @@ public class BlueRiiotApi {
     }
 
     private Response send(Request request) throws BlueRiiotException {
-        FutureResponseListener listener = new FutureResponseListener(request, MAX_RESPONSE_BYTES);
-        request.send(listener);
+        CompletableFuture<ContentResponse> future = new CompletableResponseListener(request, MAX_RESPONSE_BYTES)
+                .send();
         try {
-            ContentResponse response = listener.get(TIMEOUT_SECONDS + 5, TimeUnit.SECONDS);
+            ContentResponse response = future.get(TIMEOUT_SECONDS + 5, TimeUnit.SECONDS);
             return new Response(response.getStatus(), new String(response.getContent(), StandardCharsets.UTF_8));
         } catch (InterruptedException e) {
             request.abort(e);

@@ -10,7 +10,7 @@ Water temperature, pH, ORP (redox), conductivity or salinity, test strip values 
 
 ## Installation
 
-Requires openHAB 5.0 or newer (built against 5.2.5).
+Requires openHAB 5.3 or newer (built against 5.3.0). openHAB 5.3 moved to Jetty 12; for openHAB 5.0 to 5.2 use the last 0.1.x release, [v0.1.1](https://github.com/simon-scherer/openhab-binding-blueriiot/releases/tag/v0.1.1).
 
 1. Download `org.openhab.binding.blueriiot-<version>.jar` from the [latest release](https://github.com/simon-scherer/openhab-binding-blueriiot/releases/latest).
 2. Copy it into the `addons` folder of your openHAB installation (e.g. `/usr/share/openhab/addons`).
@@ -40,13 +40,13 @@ The regular build runs on GitHub Actions: it copies the bundle into a checkout o
 Locally the same works with:
 
 ```shell
-git clone --depth 1 --branch 5.2.5 https://github.com/openhab/openhab-addons
+git clone --depth 1 --branch 5.3.0 https://github.com/openhab/openhab-addons
 cp -r bundles/org.openhab.binding.blueriiot openhab-addons/bundles/
 # add <module>org.openhab.binding.blueriiot</module> to openhab-addons/bundles/pom.xml
 cd openhab-addons && mvn spotless:apply install -pl :org.openhab.binding.blueriiot
 ```
 
-Without Maven, `tools/standalone-build/build.sh` compiles the bundle with plain `javac` against API stubs (JDK 21; gson, slf4j-api and the Jetty 9.4 jars `jetty-client`, `jetty-http`, `jetty-io`, `jetty-util` from an openHAB installation in `tools/standalone-build/lib`).
+Without Maven, `tools/standalone-build/build.sh` compiles the bundle with plain `javac` against API stubs (JDK 21; gson, slf4j-api and the Jetty 12.1 jars `jetty-client`, `jetty-http`, `jetty-io`, `jetty-util` from an openHAB installation in `tools/standalone-build/lib`).
 
 ## Privacy
 
