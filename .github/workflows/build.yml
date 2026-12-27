@@ -5,13 +5,13 @@ name: Build
 # The binding has its own version (<binding.version> in the bundle pom.xml), independent of the openHAB version
 # (OPENHAB_ADDONS_REF). A release with the JAR is published for
 #   - a pushed tag v<version>,
-#   - a push to main whose commit message starts with "Release v<version>",
+#   - a push to a branch whose commit message starts with "Release v<version>",
 #   - a manual run (Actions -> Build -> Run workflow) with a tag name.
 # The tag must match the version in pom.xml. Versions with a suffix (v1.1.0-beta.1) become pre-releases.
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'openhab-*']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -159,7 +159,8 @@ jobs:
           name: Blue Riiot Binding ${{ steps.tag.outputs.tag }}
           files: out/*.jar
           prerelease: ${{ contains(steps.tag.outputs.tag, '-') }}
-          generate_release_notes: true
+          make_latest: 'false'
           body: |
-            Version ${{ env.BINDING_VERSION }}, built for openHAB ${{ env.OPENHAB_ADDONS_REF }} (works with openHAB 5.x).
+            Version ${{ env.BINDING_VERSION }}, built for openHAB ${{ env.OPENHAB_ADDONS_REF }} (for openHAB 5.0 to 5.2; does not work with openHAB 5.3, use version 0.2.0 or newer there).
+
             Installation: remove an older version of the binding from the `addons` folder of openHAB and copy this JAR into it.

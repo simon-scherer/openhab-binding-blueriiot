@@ -10,7 +10,7 @@ Water temperature, pH, ORP (redox), conductivity or salinity, test strip values 
 
 ## Installation
 
-Requires openHAB 5.0 or newer (built against 5.2.5).
+Requires openHAB 5.0 to 5.2 (built against 5.2.5). For openHAB 5.3 and newer use the versions of the branch `main`.
 
 1. Download `org.openhab.binding.blueriiot-<version>.jar` from the [latest release](https://github.com/simon-scherer/openhab-binding-blueriiot/releases/latest).
 2. Copy it into the `addons` folder of your openHAB installation (e.g. `/usr/share/openhab/addons`).
