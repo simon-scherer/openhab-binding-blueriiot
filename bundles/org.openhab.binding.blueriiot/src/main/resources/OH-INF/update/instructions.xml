@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<update:update-descriptions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:update="https://openhab.org/schemas/update-description/v1.0.0"
+	xsi:schemaLocation="https://openhab.org/schemas/update-description/v1.0.0 https://openhab.org/schemas/update-description-1.0.0.xsd">
+
+	<thing-type uid="blueriiot:blueconnect">
+		<!-- Version 0.3.0: values with units -->
+		<instruction-set targetVersion="1">
+			<update-channel id="conductivity">
+				<type>blueriiot:conductivity</type>
+			</update-channel>
+			<update-channel id="salinity">
+				<type>blueriiot:salinity</type>
+			</update-channel>
+			<update-channel id="salt">
+				<type>blueriiot:salt</type>
+			</update-channel>
+			<update-channel id="tds">
+				<type>blueriiot:tds</type>
+			</update-channel>
+			<update-channel id="free-chlorine">
+				<type>blueriiot:mgl</type>
+				<label>Free Chlorine</label>
+				<description>Free chlorine (test strip).</description>
+			</update-channel>
+			<update-channel id="combined-chlorine">
+				<type>blueriiot:mgl</type>
+				<label>Combined Chlorine</label>
+				<description>Combined chlorine (test strip).</description>
+			</update-channel>
+			<update-channel id="total-chlorine">
+				<type>blueriiot:mgl</type>
+				<label>Total Chlorine</label>
+				<description>Total chlorine (test strip).</description>
+			</update-channel>
+			<update-channel id="alkalinity">
+				<type>blueriiot:mgl</type>
+				<label>Total Alkalinity</label>
+				<description>Total alkalinity TA (test strip).</description>
+			</update-channel>
+			<update-channel id="cyanuric-acid">
+				<type>blueriiot:mgl</type>
+				<label>Cyanuric Acid</label>
+				<description>Cyanuric acid / stabiliser (test strip).</description>
+			</update-channel>
+			<update-channel id="calcium-hardness">
+				<type>blueriiot:mgl</type>
+				<label>Calcium Hardness</label>
+				<description>Calcium hardness (test strip).</description>
+			</update-channel>
+		</instruction-set>
+	</thing-type>
+
+</update:update-descriptions>

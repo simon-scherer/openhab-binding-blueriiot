@@ -97,6 +97,7 @@
 
 		<properties>
 			<property name="vendor">Blue Riiot</property>
+			<property name="thingTypeVersion">1</property>
 		</properties>
 		<representation-property>serialNumber</representation-property>
 
@@ -121,8 +122,8 @@
 		<label>Water Temperature</label>
 		<category>Temperature</category>
 		<tags>
-			<tag>Measurement</tag>
-			<tag>Temperature</tag>
+			<point>Measurement</point>
+			<property>Temperature</property>
 		</tags>
 		<state readOnly="true" pattern="%.1f %unit%"/>
 	</channel-type>
@@ -133,8 +134,8 @@
 		<description>pH value of the water.</description>
 		<category>Water</category>
 		<tags>
-			<tag>Measurement</tag>
-			<tag>Water</tag>
+			<point>Measurement</point>
+			<property>Water</property>
 		</tags>
 		<state readOnly="true" pattern="%.2f"/>
 	</channel-type>
@@ -145,42 +146,42 @@
 		<description>Oxidation-reduction potential (disinfection indicator).</description>
 		<category>Energy</category>
 		<tags>
-			<tag>Measurement</tag>
-			<tag>Voltage</tag>
+			<point>Measurement</point>
+			<property>Voltage</property>
 		</tags>
 		<state readOnly="true" pattern="%.0f mV"/>
 	</channel-type>
 
 	<channel-type id="conductivity" advanced="true">
-		<item-type>Number</item-type>
+		<item-type unitHint="µS/cm">Number:ElectricConductivity</item-type>
 		<label>Conductivity</label>
 		<description>Electrical conductivity in µS/cm.</description>
 		<state readOnly="true" pattern="%.0f µS/cm"/>
 	</channel-type>
 
 	<channel-type id="salinity" advanced="true">
-		<item-type>Number</item-type>
+		<item-type unitHint="g/l">Number:Density</item-type>
 		<label>Salinity</label>
 		<description>Salinity in g/l (salt water pools).</description>
 		<state readOnly="true" pattern="%.1f g/l"/>
 	</channel-type>
 
 	<channel-type id="salt" advanced="true">
-		<item-type>Number</item-type>
+		<item-type unitHint="ppm">Number:Dimensionless</item-type>
 		<label>Salt</label>
 		<description>Salt content in ppm.</description>
 		<state readOnly="true" pattern="%.0f ppm"/>
 	</channel-type>
 
 	<channel-type id="tds" advanced="true">
-		<item-type>Number</item-type>
+		<item-type unitHint="ppm">Number:Dimensionless</item-type>
 		<label>TDS</label>
 		<description>Total dissolved solids in ppm.</description>
 		<state readOnly="true" pattern="%.0f ppm"/>
 	</channel-type>
 
 	<channel-type id="mgl" advanced="true">
-		<item-type>Number</item-type>
+		<item-type unitHint="mg/l">Number:Density</item-type>
 		<label>Concentration</label>
 		<description>Concentration in mg/l (from manual test strip entries).</description>
 		<state readOnly="true" pattern="%.1f mg/l"/>
@@ -205,8 +206,8 @@
 		<description>Time of the last measurement that reached the cloud.</description>
 		<category>Time</category>
 		<tags>
-			<tag>Status</tag>
-			<tag>Timestamp</tag>
+			<point>Status</point>
+			<property>Timestamp</property>
 		</tags>
 		<state readOnly="true" pattern="%1$td.%1$tm.%1$tY %1$tH:%1$tM"/>
 	</channel-type>
@@ -217,7 +218,7 @@
 		<description>ON asks the Blue Extender to hand over its newest stored measurement (like "Wi-Fi" in the app). It does
 			not start a new measurement. Resets to OFF.</description>
 		<tags>
-			<tag>Control</tag>
+			<point>Control</point>
 		</tags>
 		<autoUpdatePolicy>veto</autoUpdatePolicy>
 	</channel-type>

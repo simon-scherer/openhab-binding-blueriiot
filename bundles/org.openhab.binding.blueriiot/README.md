@@ -56,29 +56,29 @@ It starts again when the configuration is changed or a manual scan in the inbox 
 
 ## Channels
 
-| Channel                | Type                     | Read/Write | Description                                                                             |
-|------------------------|--------------------------|------------|-----------------------------------------------------------------------------------------|
-| `temperature`          | Number:Temperature       | R          | Water temperature                                                                       |
-| `temperature-status`   | String                   | R          | `OK`, `WARNING` or `CRITICAL`, based on the ranges sent by the cloud                    |
-| `ph`                   | Number                   | R          | pH value                                                                                |
-| `ph-status`            | String                   | R          | Status of the pH value                                                                  |
-| `orp`                  | Number:ElectricPotential | R          | ORP (redox) in mV                                                                       |
-| `orp-status`           | String                   | R          | Status of the ORP value                                                                 |
-| `conductivity`         | Number                   | R          | Conductivity in µS/cm (advanced)                                                        |
-| `salinity`             | Number                   | R          | Salinity in g/l (advanced)                                                              |
-| `salt`                 | Number                   | R          | Salt in ppm (advanced)                                                                  |
-| `tds`                  | Number                   | R          | Total dissolved solids in ppm (advanced)                                                |
-| `free-chlorine`        | Number                   | R          | Free chlorine in mg/l from test strips (advanced)                                       |
-| `free-chlorine-status` | String                   | R          | Status of free chlorine                                                                 |
-| `combined-chlorine`    | Number                   | R          | Combined chlorine in mg/l from test strips (advanced)                                   |
-| `total-chlorine`       | Number                   | R          | Total chlorine in mg/l from test strips (advanced)                                      |
-| `alkalinity`           | Number                   | R          | Total alkalinity in mg/l from test strips (advanced)                                    |
-| `alkalinity-status`    | String                   | R          | Status of the alkalinity                                                                |
-| `cyanuric-acid`        | Number                   | R          | Cyanuric acid in mg/l from test strips (advanced)                                       |
-| `calcium-hardness`     | Number                   | R          | Calcium hardness in mg/l from test strips (advanced)                                    |
-| `last-measurement`     | DateTime                 | R          | Time of the newest measurement known to the cloud (when it was measured)                |
-| `battery-low`          | Switch                   | R          | Battery low                                                                             |
-| `fetch-measurement`    | Switch                   | W          | `ON` asks the Blue Extender to hand over its newest stored measurement; resets to `OFF` |
+| Channel                | Type                        | Read/Write | Description                                                                             |
+|------------------------|-----------------------------|------------|-----------------------------------------------------------------------------------------|
+| `temperature`          | Number:Temperature          | R          | Water temperature                                                                       |
+| `temperature-status`   | String                      | R          | `OK`, `WARNING` or `CRITICAL`, based on the ranges sent by the cloud                    |
+| `ph`                   | Number                      | R          | pH value                                                                                |
+| `ph-status`            | String                      | R          | Status of the pH value                                                                  |
+| `orp`                  | Number:ElectricPotential    | R          | ORP (redox) in mV                                                                       |
+| `orp-status`           | String                      | R          | Status of the ORP value                                                                 |
+| `conductivity`         | Number:ElectricConductivity | R          | Conductivity in µS/cm (advanced)                                                        |
+| `salinity`             | Number:Density              | R          | Salinity in g/l (advanced)                                                              |
+| `salt`                 | Number:Dimensionless        | R          | Salt in ppm (advanced)                                                                  |
+| `tds`                  | Number:Dimensionless        | R          | Total dissolved solids in ppm (advanced)                                                |
+| `free-chlorine`        | Number:Density              | R          | Free chlorine in mg/l from test strips (advanced)                                       |
+| `free-chlorine-status` | String                      | R          | Status of free chlorine                                                                 |
+| `combined-chlorine`    | Number:Density              | R          | Combined chlorine in mg/l from test strips (advanced)                                   |
+| `total-chlorine`       | Number:Density              | R          | Total chlorine in mg/l from test strips (advanced)                                      |
+| `alkalinity`           | Number:Density              | R          | Total alkalinity in mg/l from test strips (advanced)                                    |
+| `alkalinity-status`    | String                      | R          | Status of the alkalinity                                                                |
+| `cyanuric-acid`        | Number:Density              | R          | Cyanuric acid in mg/l from test strips (advanced)                                       |
+| `calcium-hardness`     | Number:Density              | R          | Calcium hardness in mg/l from test strips (advanced)                                    |
+| `last-measurement`     | DateTime                    | R          | Time of the newest measurement known to the cloud (when it was measured)                |
+| `battery-low`          | Switch                      | R          | Battery low                                                                             |
+| `fetch-measurement`    | Switch                      | W          | `ON` asks the Blue Extender to hand over its newest stored measurement; resets to `OFF` |
 
 If a value exists twice (device and test strip), the binding uses the value that is not expired, then the device value, then the newest one.
 Values that the cloud does not know are `UNDEF`.
@@ -114,8 +114,14 @@ Switch                   Pool_BatteryLow    "Battery Low"                 <lowba
 Switch                   Pool_Fetch         "Fetch Newest Measurement"                  (gPool)                                { channel="blueriiot:blueconnect:konto:pool:fetch-measurement" }
 ```
 
-The ORP channel suggests the unit mV for new items.
-For items defined in files, set `unit="mV"`, otherwise openHAB stores the value in V.
+For new items, the channels suggest the unit of the table.
+For items defined in files, set the unit yourself, e.g. `unit="mV"` for ORP or `unit="mg/l"` for test strip values, otherwise openHAB stores the value in its default unit (V or kg/m³).
+
+### Values with Units since Version 0.3.0
+
+Conductivity, salinity, salt, TDS and the test strip values have a unit since version 0.3.0; before they were plain numbers.
+Existing `Number` items keep working and still receive the same numbers.
+To use the units, change the item type as listed in the table and set the `unit` metadata.
 
 ## Troubleshooting
 

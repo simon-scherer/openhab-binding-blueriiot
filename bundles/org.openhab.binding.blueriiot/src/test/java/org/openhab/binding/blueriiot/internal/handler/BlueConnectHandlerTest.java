@@ -22,6 +22,8 @@ import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.openhab.binding.blueriiot.internal.BlueRiiotBindingConstants;
 import org.openhab.binding.blueriiot.internal.model.AccountData;
 import org.openhab.binding.blueriiot.internal.model.DeviceData;
@@ -29,6 +31,7 @@ import org.openhab.binding.blueriiot.internal.model.MeasurementValue;
 import org.openhab.core.config.core.Configuration;
 import org.openhab.core.library.types.DecimalType;
 import org.openhab.core.library.types.OnOffType;
+import org.openhab.core.library.types.QuantityType;
 import org.openhab.core.library.types.StringType;
 import org.openhab.core.thing.Bridge;
 import org.openhab.core.thing.ChannelUID;
@@ -134,13 +137,32 @@ public class BlueConnectHandlerTest {
         verify(callback, never()).stateUpdated(any(), any());
     }
 
+    @ParameterizedTest
+    @CsvSource({ "temperature, temperature, °C", "orp, orp, mV", "conductivity, conductivity, µS/cm",
+            "salinity, salinity, g/l", "salt, salt, ppm", "tds, tds, ppm", "fcl, free-chlorine, mg/l",
+            "ccl, combined-chlorine, mg/l", "tcl, total-chlorine, mg/l", "ta, alkalinity, mg/l",
+            "cya, cyanuric-acid, mg/l", "cal, calcium-hardness, mg/l" })
+    public void whenValueHasUnitThenItIsPublishedInThatUnit(String apiName, String channelId, String unit) {
+        when(account.getLastData()).thenReturn(data(SERIAL, apiName, 25));
+
+        handler.initialize();
+
+        verify(callback).stateUpdated(eq(channel(channelId)), argThat(s -> s instanceof QuantityType<?> quantity
+                && quantity.toUnit(unit) instanceof QuantityType<?> converted
+                && Math.abs(converted.doubleValue() - 25) < 0.0001));
+    }
+
     private static ChannelUID channel(String id) {
         return new ChannelUID(THING_UID, id);
     }
 
     private static AccountData data(String serial) {
+        return data(serial, "ph", 7.4);
+    }
+
+    private static AccountData data(String serial, String name, double value) {
         DeviceData device = new DeviceData(serial, "pool-1", "Garden Pool");
-        device.measurements.add(new MeasurementValue("ph", 7.4, null, false, 7.2, 7.6, 6.6, 8.4, "device"));
+        device.measurements.add(new MeasurementValue(name, value, null, false, 7.2, 7.6, 6.6, 8.4, "device"));
         return new AccountData(List.of(), Map.of(serial, device));
     }
 }

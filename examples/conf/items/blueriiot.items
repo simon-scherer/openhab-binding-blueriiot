@@ -9,8 +9,8 @@ Switch                    Pool_BatterieSchwach  "Batterie schwach"              
 // ohne Semantik-Tags
 String                    Pool_pH_Status        "pH-Status [MAP(blueriiot.map):%s]"     (gPool) { channel="blueriiot:blueconnect:konto:pool:ph-status" }
 String                    Pool_Redox_Status     "Redox-Status [MAP(blueriiot.map):%s]"  (gPool) { channel="blueriiot:blueconnect:konto:pool:orp-status" }
-Number                    Pool_FreiesChlor      "Freies Chlor [%.1f mg/l]"              (gPool) { channel="blueriiot:blueconnect:konto:pool:free-chlorine" }
-Number                    Pool_Alkalinitaet     "Alkalinität [%.0f mg/l]"               (gPool) { channel="blueriiot:blueconnect:konto:pool:alkalinity" }
+Number:Density            Pool_FreiesChlor      "Freies Chlor [%.1f mg/l]"              (gPool) { channel="blueriiot:blueconnect:konto:pool:free-chlorine", unit="mg/l" }
+Number:Density            Pool_Alkalinitaet     "Alkalinität [%.0f mg/l]"               (gPool) { channel="blueriiot:blueconnect:konto:pool:alkalinity", unit="mg/l" }
 
 // Neuesten Messwert vom Blue Extender abholen (springt automatisch auf AUS zurück)
 Switch                    Pool_MessungAnfordern "Messwert abholen"      <switch>  (gPool) ["Control"]  { channel="blueriiot:blueconnect:konto:pool:fetch-measurement" }

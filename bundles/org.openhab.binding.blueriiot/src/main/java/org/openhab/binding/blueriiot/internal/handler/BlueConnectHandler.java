@@ -35,9 +35,6 @@ import org.openhab.core.library.types.DecimalType;
 import org.openhab.core.library.types.OnOffType;
 import org.openhab.core.library.types.QuantityType;
 import org.openhab.core.library.types.StringType;
-import org.openhab.core.library.unit.MetricPrefix;
-import org.openhab.core.library.unit.SIUnits;
-import org.openhab.core.library.unit.Units;
 import org.openhab.core.thing.Bridge;
 import org.openhab.core.thing.ChannelUID;
 import org.openhab.core.thing.Thing;
@@ -261,14 +258,7 @@ public class BlueConnectHandler extends BaseThingHandler {
         updateState(CHANNEL_FETCH_MEASUREMENT, OnOffType.OFF);
     }
 
-    private static State toState(double value, @Nullable String unit) {
-        if ("°C".equals(unit)) {
-            return new QuantityType<>(value, SIUnits.CELSIUS);
-        }
-        if ("mV".equals(unit)) {
-            Unit<javax.measure.quantity.ElectricPotential> millivolt = MetricPrefix.MILLI(Units.VOLT);
-            return new QuantityType<>(value, millivolt);
-        }
-        return new DecimalType(value);
+    private static State toState(double value, @Nullable Unit<?> unit) {
+        return unit == null ? new DecimalType(value) : new QuantityType<>(value, unit);
     }
 }
