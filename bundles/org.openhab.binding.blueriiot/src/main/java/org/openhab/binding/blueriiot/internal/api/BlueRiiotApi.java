@@ -55,7 +55,7 @@ import org.slf4j.LoggerFactory;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException;
+import com.google.gson.JsonParseException;
 
 /**
  * Client for the unofficial Blue Riiot cloud API ({@code api.riiotlabs.com}) used by the Blue Connect app.
@@ -70,6 +70,7 @@ import com.google.gson.JsonSyntaxException;
 @NonNullByDefault
 public class BlueRiiotApi {
 
+    /** Base URL of the cloud API. */
     public static final String BASE_URL = "https://api.riiotlabs.com/prod/";
     private static final String REGION = "eu-west-1";
     private static final String SERVICE = "execute-api";
@@ -117,7 +118,12 @@ public class BlueRiiotApi {
 
     // ------------------------------------------------------------------ public API
 
-    /** Polls pools, devices and last measurements in one go. */
+    /**
+     * Polls pools, devices and last measurements in one go.
+     *
+     * @return the data of the account
+     * @throws BlueRiiotException if the login is rejected or the cloud cannot be reached
+     */
     public synchronized AccountData fetchAll() throws BlueRiiotException {
         List<Pool> pools = new ArrayList<>();
         Map<String, DeviceData> devices = new LinkedHashMap<>();
@@ -165,7 +171,9 @@ public class BlueRiiotApi {
      * Asks the cloud to take over the newest measurement the Blue Extender has stored for this device (the "Wi-Fi"
      * option in the app). It does not start a new measurement.
      *
+     * @param serial serial number (key) of the Blue Connect device
      * @return the message returned by the cloud, may be null
+     * @throws BlueRiiotException if the login is rejected or the request fails
      */
     public synchronized @Nullable String releaseLastUnprocessedEvent(String serial) throws BlueRiiotException {
         Response response = request(HttpMethod.POST, "blue/" + seg(serial) + "/releaseLastUnprocessedEvent", true);
@@ -207,7 +215,7 @@ public class BlueRiiotApi {
         String ak = credentials == null ? null : credentials.accessKey;
         String sk = credentials == null ? null : credentials.secretKey;
         if (credentials == null || ak == null || sk == null) {
-            throw new BlueRiiotException("Login response contains no credentials", true);
+            throw new BlueRiiotException("Login response contains no credentials", false);
         }
         accessKey = ak;
         secretKey = sk;
@@ -243,7 +251,7 @@ public class BlueRiiotApi {
         String ak = accessKey;
         String sk = secretKey;
         if (ak == null || sk == null) {
-            throw new BlueRiiotException("Not logged in", true);
+            throw new BlueRiiotException("Not logged in", false);
         }
         URI uri = URI.create(baseUrl + endpoint);
         Map<String, String> signed = AwsSigV4Signer.sign(method.asString(), uri, ak, sk, sessionToken, REGION, SERVICE,
@@ -262,7 +270,8 @@ public class BlueRiiotApi {
                 logger.debug("HTTP {} for {}, logging in again", status, endpoint);
                 return request(method, endpoint, false);
             }
-            throw new BlueRiiotException("Not authorized for " + endpoint + " (HTTP " + status + ")", true);
+            // the login itself was accepted, so this is no reason to ask for other credentials
+            throw new BlueRiiotException("Not authorized for " + endpoint + " (HTTP " + status + ")", false);
         }
         if (status != 200) {
             throw new BlueRiiotException(
@@ -304,7 +313,7 @@ public class BlueRiiotApi {
                 throw new BlueRiiotException("Empty response from Blue Riiot", false);
             }
             return result;
-        } catch (JsonSyntaxException e) {
+        } catch (JsonParseException e) {
             throw new BlueRiiotException("Invalid JSON from Blue Riiot: " + e.getMessage(), false, e);
         }
     }

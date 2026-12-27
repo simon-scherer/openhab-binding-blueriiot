@@ -27,8 +27,11 @@ public record MeasurementValue(String name, double value, @Nullable Instant time
         @Nullable Double okMin, @Nullable Double okMax, @Nullable Double warningLow, @Nullable Double warningHigh,
         @Nullable String issuer) {
 
+    /** The value is within the recommended range. */
     public static final String STATUS_OK = "OK";
+    /** The value is outside the recommended range. */
     public static final String STATUS_WARNING = "WARNING";
+    /** The value is outside the warning range. */
     public static final String STATUS_CRITICAL = "CRITICAL";
 
     /**

@@ -14,12 +14,13 @@ package org.openhab.binding.blueriiot.internal.handler;
 
 import static org.openhab.binding.blueriiot.internal.BlueRiiotBindingConstants.*;
 
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.StringJoiner;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -53,16 +54,31 @@ import org.slf4j.LoggerFactory;
 public class BlueRiiotAccountHandler extends BaseBridgeHandler {
 
     private static final int MIN_REFRESH_MINUTES = 5;
-    private static final int[] FOLLOW_UP_POLL_MINUTES = { 2, 6 };
+    private static final List<Duration> FOLLOW_UP_POLLS = List.of(Duration.ofMinutes(2), Duration.ofMinutes(6));
+
+    /** Creates the API client of an account. */
+    @FunctionalInterface
+    interface ApiFactory {
+        BlueRiiotApi create(BlueRiiotAccountConfiguration config);
+    }
 
     private final Logger logger = LoggerFactory.getLogger(BlueRiiotAccountHandler.class);
-    private final HttpClient httpClient;
+    private final ApiFactory apiFactory;
+    private final List<Duration> followUpDelays;
 
-    private @Nullable BlueRiiotApi api;
-    private @Nullable AccountData lastData;
-    private @Nullable BlueRiiotDiscoveryService discoveryService;
+    /** Guards the start and stop of the jobs. */
+    private final Object jobLock = new Object();
+    private final List<ScheduledFuture<?>> followUpPolls = new ArrayList<>();
     private @Nullable ScheduledFuture<?> pollJob;
-    private final List<ScheduledFuture<?>> followUpPolls = new CopyOnWriteArrayList<>();
+    private Duration pollInterval = Duration.ofMinutes(MIN_REFRESH_MINUTES);
+
+    /**
+     * Client created by initialize and removed by dispose. Work that was started with another client belongs to an
+     * earlier configuration and must not have any effect.
+     */
+    private volatile @Nullable BlueRiiotApi api;
+    private volatile @Nullable AccountData lastData;
+    private volatile @Nullable BlueRiiotDiscoveryService discoveryService;
 
     /**
      * Creates the handler of an account bridge.
@@ -71,33 +87,47 @@ public class BlueRiiotAccountHandler extends BaseBridgeHandler {
      * @param httpClient the shared HTTP client of openHAB
      */
     public BlueRiiotAccountHandler(Bridge bridge, HttpClient httpClient) {
+        this(bridge,
+                config -> new BlueRiiotApi(httpClient, config.email.trim(), config.password, config.language),
+                FOLLOW_UP_POLLS);
+    }
+
+    /** With another source of clients and other delays of the follow-up polls, for tests. */
+    BlueRiiotAccountHandler(Bridge bridge, ApiFactory apiFactory, List<Duration> followUpDelays) {
         super(bridge);
-        this.httpClient = httpClient;
+        this.apiFactory = apiFactory;
+        this.followUpDelays = followUpDelays;
     }
 
     @Override
     public void initialize() {
         BlueRiiotAccountConfiguration config = getConfigAs(BlueRiiotAccountConfiguration.class);
         if (config.email.isBlank() || config.password.isBlank()) {
-            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "@text/offline.conf-error.credentials-missing");
+            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR, "@text/offline.conf-error.credentials-missing");
             return;
         }
-        api = new BlueRiiotApi(httpClient, config.email.trim(), config.password, config.language);
-        int interval = Math.max(MIN_REFRESH_MINUTES, config.refreshInterval);
         updateStatus(ThingStatus.UNKNOWN);
-        pollJob = scheduler.scheduleWithFixedDelay(this::poll, 0, interval, TimeUnit.MINUTES);
+        BlueRiiotApi newApi = apiFactory.create(config);
+        synchronized (jobLock) {
+            api = newApi;
+            pollInterval = Duration.ofMinutes(Math.max(MIN_REFRESH_MINUTES, config.refreshInterval));
+            startPolling(newApi, Duration.ZERO);
+        }
     }
 
     @Override
     public void dispose() {
-        ScheduledFuture<?> job = pollJob;
-        if (job != null) {
-            job.cancel(true);
-            pollJob = null;
+        synchronized (jobLock) {
+            // first the client, so that a running poll notices that its result is no longer wanted
+            api = null;
+            ScheduledFuture<?> job = pollJob;
+            if (job != null) {
+                job.cancel(true);
+                pollJob = null;
+            }
+            followUpPolls.forEach(f -> f.cancel(true));
+            followUpPolls.clear();
         }
-        followUpPolls.forEach(f -> f.cancel(true));
-        followUpPolls.clear();
-        api = null;
         lastData = null;
         super.dispose();
     }
@@ -140,12 +170,18 @@ public class BlueRiiotAccountHandler extends BaseBridgeHandler {
 
     /** Triggers an immediate poll. */
     public void requestRefresh() {
-        scheduler.execute(this::poll);
+        BlueRiiotApi localApi = api;
+        if (localApi != null) {
+            scheduler.execute(() -> poll(localApi));
+        }
     }
 
     /**
      * Asks the cloud to take over the newest measurement stored by the Blue Extender and polls again shortly
      * afterwards, so the values show up without waiting for the regular interval.
+     *
+     * @param serial serial number (key) of the Blue Connect device
+     * @throws BlueRiiotException if the bridge is not initialized or the request fails
      */
     public void fetchMeasurement(String serial) throws BlueRiiotException {
         BlueRiiotApi localApi = api;
@@ -154,43 +190,86 @@ public class BlueRiiotAccountHandler extends BaseBridgeHandler {
         }
         String message = localApi.releaseLastUnprocessedEvent(serial);
         logger.debug("Blue Connect {}: newest measurement requested from the Blue Extender ({})", serial, message);
-        followUpPolls.removeIf(ScheduledFuture::isDone);
-        for (int minutes : FOLLOW_UP_POLL_MINUTES) {
-            followUpPolls.add(scheduler.schedule(this::poll, minutes, TimeUnit.MINUTES));
+        synchronized (jobLock) {
+            if (!isCurrent(localApi)) {
+                return;
+            }
+            followUpPolls.removeIf(ScheduledFuture::isDone);
+            for (Duration delay : followUpDelays) {
+                followUpPolls
+                        .add(scheduler.schedule(() -> poll(localApi), delay.toMillis(), TimeUnit.MILLISECONDS));
+            }
         }
     }
 
-    private synchronized void poll() {
-        BlueRiiotApi localApi = api;
-        if (localApi == null) {
+    private boolean isCurrent(BlueRiiotApi localApi) {
+        return localApi.equals(api);
+    }
+
+    /** To be called with {@link #jobLock} held. */
+    private void startPolling(BlueRiiotApi localApi, Duration initialDelay) {
+        pollJob = scheduler.scheduleWithFixedDelay(() -> poll(localApi), initialDelay.toMillis(),
+                pollInterval.toMillis(), TimeUnit.MILLISECONDS);
+    }
+
+    private void poll(BlueRiiotApi localApi) {
+        if (!isCurrent(localApi)) {
             return;
         }
         try {
             AccountData data = localApi.fetchAll();
-            lastData = data;
-            updateStatus(ThingStatus.ONLINE);
-            updateBridgeProperties(data);
-            for (Thing thing : getThing().getThings()) {
-                if (thing.getHandler() instanceof BlueConnectHandler handler) {
-                    handler.updateFromAccount(data);
-                }
-            }
-            BlueRiiotDiscoveryService discovery = discoveryService;
-            if (discovery != null) {
-                discovery.publish(data);
+            if (isCurrent(localApi)) {
+                publish(localApi, data);
             }
         } catch (BlueRiiotException e) {
-            if (e.isAuthError()) {
-                logger.debug("Blue Riiot login failed: {}", e.getMessage());
-                updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "@text/offline.conf-error.login-failed");
-                // stop polling, repeated failed logins could lock the account
-                ScheduledFuture<?> job = pollJob;
-                if (job != null) {
-                    job.cancel(false);
-                }
+            if (isCurrent(localApi)) {
+                handleError(localApi, e);
             } else {
-                logger.debug("Blue Riiot poll failed: {}", e.getMessage());
-                updateStatus(ThingStatusDetail.COMMUNICATION_ERROR, e.getMessage());
+                logger.debug("Poll result ignored, the bridge was disposed meanwhile");
+            }
+        } catch (RuntimeException e) {
+            // must not reach the scheduler, which would silently stop the polling
+            if (isCurrent(localApi)) {
+                logger.warn("Unexpected error while polling Blue Riiot, please report it", e);
+                updateStatus(ThingStatusDetail.OFFLINE.COMMUNICATION_ERROR, "@text/offline.comm-error.unexpected");
+            }
+        }
+    }
+
+    private void publish(BlueRiiotApi localApi, AccountData data) {
+        lastData = data;
+        updateStatus(ThingStatus.ONLINE);
+        updateBridgeProperties(data);
+        for (Thing thing : getThing().getThings()) {
+            if (thing.getHandler() instanceof BlueConnectHandler handler) {
+                handler.updateFromAccount(data);
+            }
+        }
+        BlueRiiotDiscoveryService discovery = discoveryService;
+        if (discovery != null) {
+            discovery.publish(data);
+        }
+        synchronized (jobLock) {
+            ScheduledFuture<?> job = pollJob;
+            if (isCurrent(localApi) && (job == null || job.isCancelled())) {
+                // polling was stopped by a rejected login, but a manual refresh succeeded
+                startPolling(localApi, pollInterval);
+            }
+        }
+    }
+
+    private void handleError(BlueRiiotApi localApi, BlueRiiotException e) {
+        logger.debug("Blue Riiot poll failed: {}", e.getMessage());
+        if (!e.isAuthError()) {
+            updateStatus(ThingStatusDetail.OFFLINE.COMMUNICATION_ERROR, e.getMessage());
+            return;
+        }
+        updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR, "@text/offline.conf-error.login-failed");
+        synchronized (jobLock) {
+            ScheduledFuture<?> job = pollJob;
+            if (isCurrent(localApi) && job != null) {
+                // repeated failed logins could lock the account
+                job.cancel(false);
             }
         }
     }

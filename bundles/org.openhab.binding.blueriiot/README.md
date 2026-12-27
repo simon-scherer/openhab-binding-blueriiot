@@ -9,10 +9,10 @@ With a **Blue Extender** the binding can also ask the extender to hand over its 
 
 ## Supported Things
 
-| Thing type    | Description                                                          |
-|---------------|----------------------------------------------------------------------|
-| `account`     | Bridge for a Blue Connect account (same login as in the app)         |
-| `blueconnect` | One Blue Connect device of the account                               |
+| Thing type    | Description                                                  |
+|---------------|--------------------------------------------------------------|
+| `account`     | Bridge for a Blue Connect account (same login as in the app) |
+| `blueconnect` | One Blue Connect device of the account                       |
 
 ## Discovery
 
@@ -23,61 +23,61 @@ The bridge also lists them in its property `devices`.
 
 ### `account` Bridge
 
-| Name              | Type    | Description                                                        | Default | Required | Advanced |
-|-------------------|---------|--------------------------------------------------------------------|---------|----------|----------|
-| `email`           | text    | E-mail address of the Blue Connect account                         | N/A     | yes      | no       |
-| `password`        | text    | Password of the Blue Connect account                               | N/A     | yes      | no       |
-| `refreshInterval` | integer | Polling interval in minutes (minimum 5)                            | 30      | no       | no       |
-| `language`        | text    | Language for texts returned by the cloud                           | en      | no       | yes      |
+| Name              | Type    | Description                                | Default | Required | Advanced |
+|-------------------|---------|--------------------------------------------|---------|----------|----------|
+| `email`           | text    | E-mail address of the Blue Connect account | N/A     | yes      | no       |
+| `password`        | text    | Password of the Blue Connect account       | N/A     | yes      | no       |
+| `refreshInterval` | integer | Polling interval in minutes (minimum 5)    | 30      | no       | no       |
+| `language`        | text    | Language for texts returned by the cloud   | en      | no       | yes      |
 
 If the cloud rejects the login, the bridge goes OFFLINE and stops polling to avoid locking the account.
-It starts again when the configuration is changed.
+It starts again when the configuration is changed or a manual scan in the inbox succeeds.
 
 ### `blueconnect` Thing
 
-| Name            | Type    | Description                                                                                      | Default | Required |
-|-----------------|---------|--------------------------------------------------------------------------------------------------|---------|----------|
-| `serial`        | text    | Serial number as used by the cloud. In the app it is shown as "key" (e.g. `0A1B2C3D`), not the printed serial number. | N/A | yes |
-| `fetchInterval` | integer | Every n hours, ask the Blue Extender to hand over its newest measurement (0 = off)              | 0       | no       |
+| Name            | Type    | Description                                                                                                           | Default | Required |
+|-----------------|---------|-----------------------------------------------------------------------------------------------------------------------|---------|----------|
+| `serial`        | text    | Serial number as used by the cloud. In the app it is shown as "key" (e.g. `0A1B2C3D`), not the printed serial number. | N/A     | yes      |
+| `fetchInterval` | integer | Every n hours, ask the Blue Extender to hand over its newest measurement (0 = off)                                    | 0       | no       |
 
 ## Thing Properties
 
-| Thing         | Property          | Content                                               |
-|---------------|-------------------|-------------------------------------------------------|
-| `account`     | `pools`           | Pools of the account with their IDs                   |
-| `account`     | `devices`         | Serial numbers of the Blue Connect devices            |
-| `blueconnect` | `serialNumber`    | Serial number (key) of the device                     |
-| `blueconnect` | `modelId`         | Product name, e.g. Blue Connect Go                    |
-| `blueconnect` | `hardwareVersion` | Hardware generation                                   |
-| `blueconnect` | `firmwareVersion` | Firmware version                                      |
-| `blueconnect` | `productType`     | Product type as reported by the cloud                 |
-| `blueconnect` | `poolId`          | ID of the pool the device belongs to                  |
-| `blueconnect` | `poolName`        | Name of that pool                                     |
+| Thing         | Property          | Content                                    |
+|---------------|-------------------|--------------------------------------------|
+| `account`     | `pools`           | Pools of the account with their IDs        |
+| `account`     | `devices`         | Serial numbers of the Blue Connect devices |
+| `blueconnect` | `serialNumber`    | Serial number (key) of the device          |
+| `blueconnect` | `modelId`         | Product name, e.g. Blue Connect Go         |
+| `blueconnect` | `hardwareVersion` | Hardware generation                        |
+| `blueconnect` | `firmwareVersion` | Firmware version                           |
+| `blueconnect` | `productType`     | Product type as reported by the cloud      |
+| `blueconnect` | `poolId`          | ID of the pool the device belongs to       |
+| `blueconnect` | `poolName`        | Name of that pool                          |
 
 ## Channels
 
-| Channel                | Type                     | Read/Write | Description                                                                      |
-|------------------------|--------------------------|------------|----------------------------------------------------------------------------------|
-| `temperature`          | Number:Temperature       | R          | Water temperature                                                                |
-| `temperature-status`   | String                   | R          | `OK`, `WARNING` or `CRITICAL`, based on the ranges sent by the cloud             |
-| `ph`                   | Number                   | R          | pH value                                                                         |
-| `ph-status`            | String                   | R          | Status of the pH value                                                           |
-| `orp`                  | Number:ElectricPotential | R          | ORP (redox) in mV                                                                |
-| `orp-status`           | String                   | R          | Status of the ORP value                                                          |
-| `conductivity`         | Number                   | R          | Conductivity in µS/cm (advanced)                                                 |
-| `salinity`             | Number                   | R          | Salinity in g/l (advanced)                                                       |
-| `salt`                 | Number                   | R          | Salt in ppm (advanced)                                                           |
-| `tds`                  | Number                   | R          | Total dissolved solids in ppm (advanced)                                         |
-| `free-chlorine`        | Number                   | R          | Free chlorine in mg/l from test strips (advanced)                                |
-| `free-chlorine-status` | String                   | R          | Status of free chlorine                                                          |
-| `combined-chlorine`    | Number                   | R          | Combined chlorine in mg/l from test strips (advanced)                            |
-| `total-chlorine`       | Number                   | R          | Total chlorine in mg/l from test strips (advanced)                               |
-| `alkalinity`           | Number                   | R          | Total alkalinity in mg/l from test strips (advanced)                             |
-| `alkalinity-status`    | String                   | R          | Status of the alkalinity                                                         |
-| `cyanuric-acid`        | Number                   | R          | Cyanuric acid in mg/l from test strips (advanced)                                |
-| `calcium-hardness`     | Number                   | R          | Calcium hardness in mg/l from test strips (advanced)                             |
-| `last-measurement`     | DateTime                 | R          | Time of the newest measurement known to the cloud (when it was measured)         |
-| `battery-low`          | Switch                   | R          | Battery low                                                                      |
+| Channel                | Type                     | Read/Write | Description                                                                             |
+|------------------------|--------------------------|------------|-----------------------------------------------------------------------------------------|
+| `temperature`          | Number:Temperature       | R          | Water temperature                                                                       |
+| `temperature-status`   | String                   | R          | `OK`, `WARNING` or `CRITICAL`, based on the ranges sent by the cloud                    |
+| `ph`                   | Number                   | R          | pH value                                                                                |
+| `ph-status`            | String                   | R          | Status of the pH value                                                                  |
+| `orp`                  | Number:ElectricPotential | R          | ORP (redox) in mV                                                                       |
+| `orp-status`           | String                   | R          | Status of the ORP value                                                                 |
+| `conductivity`         | Number                   | R          | Conductivity in µS/cm (advanced)                                                        |
+| `salinity`             | Number                   | R          | Salinity in g/l (advanced)                                                              |
+| `salt`                 | Number                   | R          | Salt in ppm (advanced)                                                                  |
+| `tds`                  | Number                   | R          | Total dissolved solids in ppm (advanced)                                                |
+| `free-chlorine`        | Number                   | R          | Free chlorine in mg/l from test strips (advanced)                                       |
+| `free-chlorine-status` | String                   | R          | Status of free chlorine                                                                 |
+| `combined-chlorine`    | Number                   | R          | Combined chlorine in mg/l from test strips (advanced)                                   |
+| `total-chlorine`       | Number                   | R          | Total chlorine in mg/l from test strips (advanced)                                      |
+| `alkalinity`           | Number                   | R          | Total alkalinity in mg/l from test strips (advanced)                                    |
+| `alkalinity-status`    | String                   | R          | Status of the alkalinity                                                                |
+| `cyanuric-acid`        | Number                   | R          | Cyanuric acid in mg/l from test strips (advanced)                                       |
+| `calcium-hardness`     | Number                   | R          | Calcium hardness in mg/l from test strips (advanced)                                    |
+| `last-measurement`     | DateTime                 | R          | Time of the newest measurement known to the cloud (when it was measured)                |
+| `battery-low`          | Switch                   | R          | Battery low                                                                             |
 | `fetch-measurement`    | Switch                   | W          | `ON` asks the Blue Extender to hand over its newest stored measurement; resets to `OFF` |
 
 If a value exists twice (device and test strip), the binding uses the value that is not expired, then the device value, then the newest one.
@@ -114,7 +114,8 @@ Switch                   Pool_BatteryLow    "Battery Low"                 <lowba
 Switch                   Pool_Fetch         "Fetch Newest Measurement"                  (gPool)                                { channel="blueriiot:blueconnect:konto:pool:fetch-measurement" }
 ```
 
-The ORP channel suggests the unit mV for new items. For items defined in files, set `unit="mV"`, otherwise openHAB stores the value in V.
+The ORP channel suggests the unit mV for new items.
+For items defined in files, set `unit="mV"`, otherwise openHAB stores the value in V.
 
 ## Troubleshooting
 

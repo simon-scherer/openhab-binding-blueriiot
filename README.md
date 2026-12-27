@@ -10,28 +10,29 @@ Water temperature, pH, ORP (redox), conductivity or salinity, test strip values 
 
 ## Installation
 
-Requires openHAB 5.3 or newer (built against 5.3.0). openHAB 5.3 moved to Jetty 12; for openHAB 5.0 to 5.2 use the last 0.1.x release, [v0.1.1](https://github.com/simon-scherer/openhab-binding-blueriiot/releases/tag/v0.1.1).
+Requires openHAB 5.3 or newer (built against 5.3.0).
+openHAB 5.3 moved to Jetty 12; for openHAB 5.0 to 5.2 use the last 0.1.x release, [v0.1.1](https://github.com/simon-scherer/openhab-binding-blueriiot/releases/tag/v0.1.1).
 
 1. Download `org.openhab.binding.blueriiot-<version>.jar` from the [latest release](https://github.com/simon-scherer/openhab-binding-blueriiot/releases/latest).
-2. Copy it into the `addons` folder of your openHAB installation (e.g. `/usr/share/openhab/addons`).
-3. Create the account bridge, either in the UI (Settings → Things → + → Blue Riiot Binding) or with a `.things` file, see [examples/conf/things](examples/conf/things/blueriiot.things).
-4. When the bridge is online, the Blue Connect devices appear in the inbox; the bridge property `devices` lists their serial numbers.
-5. Optional: items, a map transformation and a Main UI page are in [examples/conf](examples/conf) (texts in German).
+1. Copy it into the `addons` folder of your openHAB installation (e.g. `/usr/share/openhab/addons`).
+1. Create the account bridge, either in the UI (Settings → Things → + → Blue Riiot Binding) or with a `.things` file, see [examples/conf/things](examples/conf/things/blueriiot.things).
+1. When the bridge is online, the Blue Connect devices appear in the inbox; the bridge property `devices` lists their serial numbers.
+1. Optional: items, a map transformation and a Main UI page are in [examples/conf](examples/conf) (texts in German).
 
 ## Versioning
 
-The binding has its own version number (e.g. 0.1.0), independent of the openHAB version: the third digit for fixes, the
-second for new features. Each release states the openHAB version it was built for. When replacing the JAR, remove
-the old `org.openhab.binding.blueriiot-*.jar` from the `addons` folder first, otherwise openHAB may load both versions.
+The binding has its own version number (e.g. 0.1.0), independent of the openHAB version: the third digit for fixes, the second for new features.
+Each release states the openHAB versions it works with.
+When replacing the JAR, remove the old `org.openhab.binding.blueriiot-*.jar` from the `addons` folder first, otherwise openHAB may load both versions.
 
 ## Repository Layout
 
-| Path                                    | Content                                                                 |
-|-----------------------------------------|-------------------------------------------------------------------------|
-| `bundles/org.openhab.binding.blueriiot` | The binding, structured like a bundle in openhab-addons                 |
-| `examples/conf`                         | Things, items, map transformation and a Main UI page (German)           |
-| `tools/standalone-build`                | Build without Maven against API stubs (for quick local builds)          |
-| `.github/workflows/build.yml`           | Maven build inside an openhab-addons checkout, releases on tags `v<version>`  |
+| Path                                    | Content                                                                      |
+|-----------------------------------------|------------------------------------------------------------------------------|
+| `bundles/org.openhab.binding.blueriiot` | The binding, structured like a bundle in openhab-addons                      |
+| `examples/conf`                         | Things, items, map transformation and a Main UI page (German)                |
+| `tools/standalone-build`                | Build without Maven against API stubs (for quick local builds)               |
+| `.github/workflows/build.yml`           | Maven build inside an openhab-addons checkout, releases on tags `v<version>` |
 
 ## Building
 

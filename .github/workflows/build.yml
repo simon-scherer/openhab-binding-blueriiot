@@ -11,7 +11,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'openhab-*']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -44,6 +44,10 @@ jobs:
           ref: ${{ env.OPENHAB_ADDONS_REF }}
           path: openhab-addons
           fetch-depth: 1
+
+      - name: Markdown (openHAB rules)
+        working-directory: binding
+        run: npx --yes markdownlint-cli@0.45.0 -c ../openhab-addons/.github/markdownlint.yaml README.md docs/*.md bundles/*/README.md
 
       - name: Set up JDK 21
         uses: actions/setup-java@v5
@@ -161,5 +165,5 @@ jobs:
           prerelease: ${{ contains(steps.tag.outputs.tag, '-') }}
           generate_release_notes: true
           body: |
-            Version ${{ env.BINDING_VERSION }}, built for openHAB ${{ env.OPENHAB_ADDONS_REF }} (works with openHAB 5.x).
+            Version ${{ env.BINDING_VERSION }}, built for openHAB ${{ env.OPENHAB_ADDONS_REF }} (requires openHAB 5.3 or newer; use version 0.1.1 for openHAB 5.0 to 5.2).
             Installation: remove an older version of the binding from the `addons` folder of openHAB and copy this JAR into it.

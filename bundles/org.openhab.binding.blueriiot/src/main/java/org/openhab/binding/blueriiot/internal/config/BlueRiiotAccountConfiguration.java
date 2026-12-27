@@ -21,7 +21,9 @@ import org.eclipse.jdt.annotation.NonNullByDefault;
  */
 @NonNullByDefault
 public class BlueRiiotAccountConfiguration {
+    /** E-mail address of the account. */
     public String email = "";
+    /** Password of the account. */
     public String password = "";
     /** Polling interval in minutes. */
     public int refreshInterval = 30;

@@ -62,8 +62,11 @@ public class BlueConnectHandler extends BaseThingHandler {
 
     private final Logger logger = LoggerFactory.getLogger(BlueConnectHandler.class);
 
-    private String serial = "";
-    private @Nullable DeviceData current;
+    /** Empty while the thing is not initialized; work that is still running then must not have any effect. */
+    private volatile String serial = "";
+    private volatile @Nullable DeviceData current;
+    /** Guards {@link #fetchJob}. */
+    private final Object jobLock = new Object();
     private @Nullable ScheduledFuture<?> fetchJob;
 
     /**
@@ -79,19 +82,23 @@ public class BlueConnectHandler extends BaseThingHandler {
     public void initialize() {
         BlueConnectConfiguration config = getConfigAs(BlueConnectConfiguration.class);
         if (config.serial.isBlank()) {
-            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "@text/offline.conf-error.serial-missing");
+            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR, "@text/offline.conf-error.serial-missing");
             return;
         }
         serial = config.serial.trim();
         removeLegacyProperties();
         scheduleFetch(config.fetchInterval);
+        updateFromBridge();
+    }
+
+    private void updateFromBridge() {
         Bridge bridge = getBridge();
         if (bridge == null) {
-            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "@text/offline.conf-error.bridge-missing");
+            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR, "@text/offline.conf-error.bridge-missing");
             return;
         }
         if (bridge.getStatus() != ThingStatus.ONLINE) {
-            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
+            updateStatus(ThingStatusDetail.OFFLINE.BRIDGE_OFFLINE);
             return;
         }
         updateStatus(ThingStatus.UNKNOWN);
@@ -104,16 +111,21 @@ public class BlueConnectHandler extends BaseThingHandler {
 
     @Override
     public void dispose() {
+        serial = "";
+        current = null;
         cancelFetchJob();
         super.dispose();
     }
 
     @Override
     public void bridgeStatusChanged(ThingStatusInfo bridgeStatusInfo) {
+        if (serial.isEmpty()) {
+            return;
+        }
         if (bridgeStatusInfo.getStatus() == ThingStatus.ONLINE) {
-            initialize();
+            updateFromBridge();
         } else {
-            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
+            updateStatus(ThingStatusDetail.OFFLINE.BRIDGE_OFFLINE);
         }
     }
 
@@ -136,14 +148,15 @@ public class BlueConnectHandler extends BaseThingHandler {
     }
 
     void updateFromAccount(AccountData data) {
-        if (serial.isEmpty()) {
+        String localSerial = serial;
+        if (localSerial.isEmpty()) {
             return;
         }
-        DeviceData device = data.device(serial);
+        DeviceData device = data.device(localSerial);
         if (device == null) {
             current = null;
-            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
-                    "@text/offline.conf-error.device-not-found [\"" + serial + "\"]");
+            updateStatus(ThingStatusDetail.OFFLINE.CONFIGURATION_ERROR,
+                    "@text/offline.conf-error.device-not-found [\"" + localSerial + "\"]");
             return;
         }
         current = device;
@@ -190,30 +203,42 @@ public class BlueConnectHandler extends BaseThingHandler {
         return bridge != null && bridge.getHandler() instanceof BlueRiiotAccountHandler handler ? handler : null;
     }
 
-    private synchronized void scheduleFetch(int hours) {
-        cancelFetchJob();
-        if (hours > 0) {
-            fetchJob = scheduler.scheduleWithFixedDelay(this::fetchMeasurement, hours, hours, TimeUnit.HOURS);
+    private void scheduleFetch(int hours) {
+        synchronized (jobLock) {
+            cancelFetchJob();
+            if (hours > 0) {
+                fetchJob = scheduler.scheduleWithFixedDelay(this::fetchMeasurement, hours, hours, TimeUnit.HOURS);
+            }
         }
     }
 
-    private synchronized void cancelFetchJob() {
-        ScheduledFuture<?> job = fetchJob;
-        if (job != null) {
-            job.cancel(false);
-            fetchJob = null;
+    private void cancelFetchJob() {
+        synchronized (jobLock) {
+            ScheduledFuture<?> job = fetchJob;
+            if (job != null) {
+                job.cancel(true);
+                fetchJob = null;
+            }
         }
     }
 
     private void fetchMeasurement() {
+        String localSerial = serial;
         BlueRiiotAccountHandler account = accountHandler();
+        if (localSerial.isEmpty()) {
+            return;
+        }
         try {
             if (account != null) {
-                account.fetchMeasurement(serial);
+                account.fetchMeasurement(localSerial);
             }
         } catch (BlueRiiotException e) {
-            logger.debug("Blue Connect {}: fetching the newest measurement failed: {}", serial, e.getMessage());
-        } finally {
+            logger.debug("Blue Connect {}: fetching the newest measurement failed: {}", localSerial, e.getMessage());
+        } catch (RuntimeException e) {
+            // must not reach the scheduler, which would silently stop the regular fetching
+            logger.warn("Unexpected error while fetching the newest measurement, please report it", e);
+        }
+        if (localSerial.equals(serial)) {
             updateState(CHANNEL_FETCH_MEASUREMENT, OnOffType.OFF);
         }
     }

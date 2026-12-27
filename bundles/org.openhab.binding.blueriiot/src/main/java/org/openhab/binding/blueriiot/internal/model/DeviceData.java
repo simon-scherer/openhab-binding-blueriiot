@@ -29,18 +29,31 @@ import org.eclipse.jdt.annotation.Nullable;
 @NonNullByDefault
 public class DeviceData {
 
+    /** Serial number (key) as used by the cloud. */
     public final String serial;
+    /** ID of the pool. */
     public final String poolId;
+    /** Name of the pool. */
     public final String poolName;
+    /** Product name, e.g. Blue Connect Go. */
     public @Nullable String productName;
+    /** Product type as reported by the cloud. */
     public @Nullable String productType;
+    /** Hardware generation. */
     public @Nullable Integer hwGeneration;
+    /** Firmware version. */
     public @Nullable String firmware;
+    /** True if the battery is low. */
     public @Nullable Boolean batteryLow;
+    /** Last measurement received via Bluetooth. */
     public @Nullable Instant lastMeasureBle;
+    /** Last measurement received via Sigfox. */
     public @Nullable Instant lastMeasureSigfox;
+    /** Last measurement received via the Blue Extender. */
     public @Nullable Instant lastMeasureWifi;
+    /** Time of the last device measurement in the measurement list. */
     public @Nullable Instant lastBlueMeasurement;
+    /** Newest values, a name may occur twice (device and test strip). */
     public final List<MeasurementValue> measurements = new ArrayList<>();
 
     /**

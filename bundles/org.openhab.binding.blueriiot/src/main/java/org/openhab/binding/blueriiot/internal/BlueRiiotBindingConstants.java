@@ -27,26 +27,38 @@ import org.openhab.core.thing.ThingTypeUID;
 @NonNullByDefault
 public final class BlueRiiotBindingConstants {
 
+    /** ID of the binding. */
     public static final String BINDING_ID = "blueriiot";
 
+    /** Bridge type of an account. */
     public static final ThingTypeUID THING_TYPE_ACCOUNT = new ThingTypeUID(BINDING_ID, "account");
+    /** Thing type of a Blue Connect device. */
     public static final ThingTypeUID THING_TYPE_BLUECONNECT = new ThingTypeUID(BINDING_ID, "blueconnect");
+    /** All thing types of the binding. */
     public static final Set<ThingTypeUID> SUPPORTED_THING_TYPES = Set.of(THING_TYPE_ACCOUNT, THING_TYPE_BLUECONNECT);
 
     /** Configuration parameter of the Blue Connect thing that holds the serial number. */
     public static final String CONFIG_SERIAL = "serial";
 
+    /** Device property: ID of the pool. */
     public static final String PROPERTY_POOL_ID = "poolId";
+    /** Device property: name of the pool. */
     public static final String PROPERTY_POOL_NAME = "poolName";
+    /** Device property: product type as reported by the cloud. */
     public static final String PROPERTY_PRODUCT_TYPE = "productType";
+    /** Bridge property: pools of the account. */
     public static final String PROPERTY_POOLS = "pools";
+    /** Bridge property: serial numbers of the devices. */
     public static final String PROPERTY_DEVICES = "devices";
 
     /** Properties of version 0.1.0 that were replaced by the standard thing properties. */
     public static final List<String> LEGACY_PROPERTIES = List.of("serial", "productName", "hwGeneration");
 
+    /** Channel: time of the newest measurement. */
     public static final String CHANNEL_LAST_MEASUREMENT = "last-measurement";
+    /** Channel: battery low. */
     public static final String CHANNEL_BATTERY_LOW = "battery-low";
+    /** Channel: fetch the newest measurement from the Blue Extender. */
     public static final String CHANNEL_FETCH_MEASUREMENT = "fetch-measurement";
 
     /**
@@ -56,6 +68,7 @@ public final class BlueRiiotBindingConstants {
             @Nullable String statusChannelId) {
     }
 
+    /** All measurement channels. */
     public static final List<MeasurementChannel> MEASUREMENT_CHANNELS = List.of(
             new MeasurementChannel("temperature", "temperature", "°C", "temperature-status"),
             new MeasurementChannel("ph", "ph", null, "ph-status"),
