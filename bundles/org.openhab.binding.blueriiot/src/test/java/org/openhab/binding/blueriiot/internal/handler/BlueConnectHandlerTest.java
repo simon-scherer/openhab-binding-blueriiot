@@ -147,9 +147,10 @@ public class BlueConnectHandlerTest {
 
         handler.initialize();
 
-        verify(callback).stateUpdated(eq(channel(channelId)), argThat(s -> s instanceof QuantityType<?> quantity
-                && quantity.toUnit(unit) instanceof QuantityType<?> converted
-                && Math.abs(converted.doubleValue() - 25) < 0.0001));
+        verify(callback).stateUpdated(eq(channel(channelId)),
+                argThat(s -> s instanceof QuantityType<?> quantity
+                        && quantity.toUnit(unit) instanceof QuantityType<?> converted
+                        && Math.abs(converted.doubleValue() - 25) < 0.0001));
     }
 
     private static ChannelUID channel(String id) {
