@@ -87,8 +87,7 @@ public class BlueRiiotAccountHandler extends BaseBridgeHandler {
      * @param httpClient the shared HTTP client of openHAB
      */
     public BlueRiiotAccountHandler(Bridge bridge, HttpClient httpClient) {
-        this(bridge,
-                config -> new BlueRiiotApi(httpClient, config.email.trim(), config.password, config.language),
+        this(bridge, config -> new BlueRiiotApi(httpClient, config.email.trim(), config.password, config.language),
                 FOLLOW_UP_POLLS);
     }
 
@@ -196,8 +195,7 @@ public class BlueRiiotAccountHandler extends BaseBridgeHandler {
             }
             followUpPolls.removeIf(ScheduledFuture::isDone);
             for (Duration delay : followUpDelays) {
-                followUpPolls
-                        .add(scheduler.schedule(() -> poll(localApi), delay.toMillis(), TimeUnit.MILLISECONDS));
+                followUpPolls.add(scheduler.schedule(() -> poll(localApi), delay.toMillis(), TimeUnit.MILLISECONDS));
             }
         }
     }
